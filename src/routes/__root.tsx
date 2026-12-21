@@ -24,6 +24,7 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preload", href: "/damask-bg.webp", as: "image", type: "image/webp" },
     ],
   }),
   errorComponent: DefaultCatchBoundary,
