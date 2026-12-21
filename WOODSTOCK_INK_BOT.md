@@ -33,7 +33,7 @@ This file is the standing brief for future sessions on `wrappdex-team/WoodstockI
 
 ### Header
 
-Solid ink header with the skull mark, `WOODSTOCK INK`, and one gold `Book` button.
+Solid ink header with the skull mark, `WOODSTOCK INK`, and one gold `Book` button. After the header scrolls away, the same skull travels as a fixed top-left mascot at 20% opacity (`opacity-20`) and returns the visitor to the top when tapped. Hide the mascot while the booking dialog, gallery roll, or photo viewer is open.
 
 ### Hero
 
@@ -41,14 +41,15 @@ Full-bleed `public/hero.mp4` (`autoplay`, `muted`, `loop`, `playsInline`). Keep 
 
 ### Artists & Work
 
-- Luke Lessard’s card with `226-988-7405` and his two signed pieces.
-- Nate’s card with `226-581-7014`, empty of photos until his photos exist.
-- Uncredited studio work row for the crowned lion and the “Nothing is forever” hand piece. Do not attribute those pieces to Luke or Nate.
+- Luke Lessard’s card with `226-988-7405`, a Gallery button, and his two signed pieces in a compact 2-column grid.
+- Nate’s card with `226-581-7014` and a Gallery button, empty of photos until his photos exist.
+- Studio work row for the lion and the “Nothing is forever” hand piece, also in a compact 2-column grid. Do not attribute those pieces to Luke or Nate, and do not show caption bars or accreditation lines under the photos.
+- Each artist Gallery button opens a vertical photo-booth roll. Until extra gallery photos exist, the roll shows empty frames and the quiet label `No gallery photos yet`.
 - Clicking any photo opens a clean photo viewer/lightbox.
 
 ### Visit & Request
 
-- Address, Google Maps link for `354 Dundas St, Woodstock, Ontario`, Facebook link, and both phone numbers.
+- Address, then a row of icon-only Google Maps and Facebook buttons (`public/google-maps.svg`, `public/facebook.svg`) for `354 Dundas St, Woodstock, Ontario` and `https://www.facebook.com/share/1E68nREBzZ/`, plus both phone numbers.
 - `src/components/book-dialog.tsx` saves the request locally (`localStorage`) and explicitly states that nothing was sent and the chair is not held. Offer direct call links to Luke and Nate.
 
 ### Mobile
