@@ -63,6 +63,14 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForSelector("[data-testid='header-book']");
+  assert(
+    (await page.locator("header img[src='/favicon.svg']").count()) > 0,
+    "Header is missing the studio mark",
+  );
+  assert(
+    /WOODSTOCK INK/.test(await page.locator("header").innerText()),
+    "Header is missing the WOODSTOCK INK wordmark",
+  );
 
   const lukeTel = page.locator("a[href='tel:+12269887405']");
   const nateTel = page.locator("a[href='tel:+12265817014']");

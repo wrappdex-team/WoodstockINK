@@ -88,7 +88,7 @@ function Home() {
     <div className="min-h-dvh overflow-x-clip bg-ink text-cream">
       <header className="border-b border-ink-line bg-ink">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-3">
+          <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
               src="/favicon.svg"
               alt=""
@@ -96,6 +96,7 @@ function Home() {
               height={36}
               className="h-9 w-9 shrink-0"
             />
+            <span className="hidden h-6 w-px bg-gold/45 sm:block" aria-hidden="true" />
             <span className="truncate font-display text-[0.95rem] tracking-[0.18em] text-gold sm:text-lg">
               WOODSTOCK INK
             </span>
