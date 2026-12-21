@@ -1,14 +1,41 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-const STORAGE_KEY = "woodstock-ink-booking-requests";
+const REQUESTS_KEY = "woodstock-ink-booking-requests";
+const DRAFT_KEY = "woodstock-ink-booking-draft";
+
+const ARTISTS = {
+  luke: {
+    id: "luke",
+    name: "Luke Lessard",
+    phone: "+12269887405",
+    display: "226-988-7405",
+  },
+  nate: {
+    id: "nate",
+    name: "Nate",
+    phone: "+12265817014",
+    display: "226-581-7014",
+  },
+} as const;
+
+type ArtistChoice = "either" | "luke" | "nate";
 
 export type BookingRequest = {
   id: string;
   name: string;
   phone: string;
   artist: string;
+  targetDate: string;
   idea: string;
   savedAt: string;
+};
+
+type BookingDraft = {
+  name: string;
+  phone: string;
+  artist: ArtistChoice;
+  targetDate: string;
+  idea: string;
 };
 
 type BookDialogProps = {
@@ -16,9 +43,13 @@ type BookDialogProps = {
   onClose: () => void;
 };
 
+function isArtistChoice(value: string): value is ArtistChoice {
+  return value === "either" || value === "luke" || value === "nate";
+}
+
 function readRequests(): BookingRequest[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(REQUESTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     return Array.isArray(parsed) ? (parsed as BookingRequest[]) : [];
@@ -27,18 +58,117 @@ function readRequests(): BookingRequest[] {
   }
 }
 
+function readDraft(): BookingDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<BookingDraft>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      phone: typeof parsed.phone === "string" ? parsed.phone : "",
+      artist:
+        typeof parsed.artist === "string" && isArtistChoice(parsed.artist)
+          ? parsed.artist
+          : "either",
+      targetDate: typeof parsed.targetDate === "string" ? parsed.targetDate : "",
+      idea: typeof parsed.idea === "string" ? parsed.idea : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(draft: BookingDraft) {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+function formatTargetDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function artistLabel(artist: ArtistChoice): string {
+  if (artist === "luke") return ARTISTS.luke.name;
+  if (artist === "nate") return ARTISTS.nate.name;
+  return "Either artist";
+}
+
+export function buildBookingSms(draft: BookingDraft): string {
+  const lines = ["Woodstock Ink booking request", `Name: ${draft.name.trim()}`];
+  const phone = draft.phone.trim();
+  if (phone) lines.push(`Phone: ${phone}`);
+  lines.push(`Artist: ${artistLabel(draft.artist)}`);
+  if (draft.targetDate) {
+    lines.push(`Target date: ${formatTargetDate(draft.targetDate)}`);
+  }
+  const idea = draft.idea.trim();
+  if (idea) lines.push(`Idea: ${idea}`);
+  return lines.join("\n");
+}
+
+export function bookingSmsHref(phone: string, body: string): string {
+  return `sms:${phone}?&body=${encodeURIComponent(body)}`;
+}
+
+function saveRequest(draft: BookingDraft) {
+  const request: BookingRequest = {
+    id: crypto.randomUUID(),
+    name: draft.name.trim(),
+    phone: draft.phone.trim(),
+    artist: draft.artist,
+    targetDate: draft.targetDate,
+    idea: draft.idea.trim(),
+    savedAt: new Date().toISOString(),
+  };
+  localStorage.setItem(REQUESTS_KEY, JSON.stringify([...readRequests(), request]));
+  writeDraft(draft);
+}
+
 export function BookDialog({ open, onClose }: BookDialogProps) {
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [artist, setArtist] = useState("either");
+  const [artist, setArtist] = useState<ArtistChoice>("either");
+  const [targetDate, setTargetDate] = useState("");
   const [idea, setIdea] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  const draft: BookingDraft = { name, phone, artist, targetDate, idea };
+  const smsBody = buildBookingSms(draft);
+  const canText = name.trim().length > 0;
+
+  useEffect(() => {
+    const stored = readDraft();
+    if (stored) {
+      setName(stored.name);
+      setPhone(stored.phone);
+      setArtist(stored.artist);
+      setTargetDate(stored.targetDate);
+      setIdea(stored.idea);
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    writeDraft({ name, phone, artist, targetDate, idea });
+  }, [hydrated, name, phone, artist, targetDate, idea]);
 
   useEffect(() => {
     if (!open) return;
-    setSaved(false);
+    setCopied(false);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     nameRef.current?.focus();
@@ -54,20 +184,31 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
 
   if (!open) return null;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const request: BookingRequest = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      phone: phone.trim(),
-      artist,
-      idea: idea.trim(),
-      savedAt: new Date().toISOString(),
-    };
-    const next = [...readRequests(), request];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setSaved(true);
+  function rememberRequest() {
+    saveRequest(draft);
+    setSavedNote(true);
   }
+
+  async function copyMessage() {
+    rememberRequest();
+    try {
+      await navigator.clipboard.writeText(smsBody);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function onSmsClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!canText) {
+      event.preventDefault();
+      nameRef.current?.focus();
+      return;
+    }
+    rememberRequest();
+  }
+
+  const selectedArtist = artist === "luke" || artist === "nate" ? ARTISTS[artist] : null;
 
   return (
     <div
@@ -101,103 +242,165 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
           </button>
         </div>
 
-        {saved ? (
-          <div data-testid="book-confirmation" className="space-y-4">
-            <p className="text-base leading-relaxed">
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <p className="text-sm leading-relaxed text-cream-muted">
+            This site does not submit anything automatically. Opening Messages
+            only prepares a text — the chair is not held until the artist
+            confirms.
+          </p>
+          <label className="block space-y-1.5 text-sm">
+            <span>Name</span>
+            <input
+              ref={nameRef}
+              required
+              name="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
+            />
+          </label>
+          <label className="block space-y-1.5 text-sm">
+            <span>
+              Callback phone{" "}
+              <span className="text-cream-muted">(optional)</span>
+            </span>
+            <input
+              name="phone"
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
+            />
+          </label>
+          <label className="block space-y-1.5 text-sm">
+            <span>Artist</span>
+            <select
+              name="artist"
+              value={artist}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (isArtistChoice(next)) setArtist(next);
+              }}
+              className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
+            >
+              <option value="either">Either artist</option>
+              <option value="luke">Luke Lessard</option>
+              <option value="nate">Nate</option>
+            </select>
+          </label>
+          <label className="block space-y-1.5 text-sm">
+            <span>
+              Target date{" "}
+              <span className="text-cream-muted">
+                (optional — leave blank if you are flexible)
+              </span>
+            </span>
+            <input
+              name="targetDate"
+              type="date"
+              data-testid="target-date"
+              value={targetDate}
+              onChange={(event) => setTargetDate(event.target.value)}
+              className="date-field w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
+            />
+          </label>
+          <label className="block space-y-1.5 text-sm">
+            <span>What are you thinking?</span>
+            <textarea
+              name="idea"
+              rows={4}
+              value={idea}
+              onChange={(event) => setIdea(event.target.value)}
+              className="w-full resize-y border border-ink-line bg-ink px-3 py-2.5 text-cream"
+            />
+          </label>
+
+          <div
+            data-testid="photo-reminder"
+            className="border border-gold/50 bg-ink px-3 py-3 text-sm leading-relaxed"
+          >
+            Before you press send, attach any photos of the area you want
+            tattooed and your design or reference photos once Messages opens.
+          </div>
+
+          {selectedArtist ? (
+            <a
+              href={
+                canText
+                  ? bookingSmsHref(selectedArtist.phone, smsBody)
+                  : undefined
+              }
+              data-testid={`sms-${selectedArtist.id}`}
+              aria-disabled={!canText}
+              onClick={onSmsClick}
+              className="block w-full bg-gold px-4 py-3 text-center text-sm font-medium tracking-wide text-ink"
+            >
+              Text {selectedArtist.name} · {selectedArtist.display}
+            </a>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-sm text-cream-muted">
+                Choose who to text. Either artist still works.
+              </p>
+              <a
+                href={canText ? bookingSmsHref(ARTISTS.luke.phone, smsBody) : undefined}
+                data-testid="sms-luke"
+                aria-disabled={!canText}
+                onClick={onSmsClick}
+                className="block w-full border border-ink-line px-4 py-3 text-center text-sm"
+              >
+                Text Luke · {ARTISTS.luke.display}
+              </a>
+              <a
+                href={canText ? bookingSmsHref(ARTISTS.nate.phone, smsBody) : undefined}
+                data-testid="sms-nate"
+                aria-disabled={!canText}
+                onClick={onSmsClick}
+                className="block w-full border border-ink-line px-4 py-3 text-center text-sm"
+              >
+                Text Nate · {ARTISTS.nate.display}
+              </a>
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-testid="copy-message"
+            onClick={() => {
+              void copyMessage();
+            }}
+            className="w-full px-4 py-2 text-sm text-cream-muted underline-offset-4 hover:underline"
+          >
+            {copied ? "Message copied" : "Copy message"}
+          </button>
+
+          {savedNote ? (
+            <p data-testid="book-confirmation" className="text-sm leading-relaxed">
               This request was saved on this device only. Nothing was sent to
               the studio, and the chair is not held.
             </p>
-            <p className="text-sm leading-relaxed text-cream-muted">
-              Call Luke or Nate to talk through the work and lock a time.
-            </p>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <a
-                href="tel:+12269887405"
-                className="border border-ink-line px-4 py-3 text-center text-sm"
-              >
-                Call Luke · 226-988-7405
-              </a>
-              <a
-                href="tel:+12265817014"
-                className="border border-ink-line px-4 py-3 text-center text-sm"
-              >
-                Call Nate · 226-581-7014
-              </a>
-            </div>
-          </div>
-        ) : (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <p className="text-sm leading-relaxed text-cream-muted">
-              Saving this form keeps a note on this device. Nothing is sent,
-              and the chair is not held until you speak with an artist.
-            </p>
-            <label className="block space-y-1.5 text-sm">
-              <span>Name</span>
-              <input
-                ref={nameRef}
-                required
-                name="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
-              />
-            </label>
-            <label className="block space-y-1.5 text-sm">
-              <span>Phone</span>
-              <input
-                required
-                name="phone"
-                type="tel"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
-              />
-            </label>
-            <label className="block space-y-1.5 text-sm">
-              <span>Artist</span>
-              <select
-                name="artist"
-                value={artist}
-                onChange={(event) => setArtist(event.target.value)}
-                className="w-full border border-ink-line bg-ink px-3 py-2.5 text-cream"
-              >
-                <option value="either">Either artist</option>
-                <option value="luke">Luke Lessard</option>
-                <option value="nate">Nate</option>
-              </select>
-            </label>
-            <label className="block space-y-1.5 text-sm">
-              <span>What are you thinking?</span>
-              <textarea
-                name="idea"
-                rows={4}
-                value={idea}
-                onChange={(event) => setIdea(event.target.value)}
-                className="w-full resize-y border border-ink-line bg-ink px-3 py-2.5 text-cream"
-              />
-            </label>
-            <button
-              type="submit"
-              className="w-full bg-gold px-4 py-3 text-sm font-medium tracking-wide text-ink"
+          ) : null}
+
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+            <a
+              href="tel:+12269887405"
+              className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
             >
-              Save request
-            </button>
-            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-              <a
-                href="tel:+12269887405"
-                className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
-              >
-                Call Luke · 226-988-7405
-              </a>
-              <a
-                href="tel:+12265817014"
-                className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
-              >
-                Call Nate · 226-581-7014
-              </a>
-            </div>
-          </form>
-        )}
+              Call Luke · 226-988-7405
+            </a>
+            <a
+              href="tel:+12265817014"
+              className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
+            >
+              Call Nate · 226-581-7014
+            </a>
+          </div>
+        </form>
       </div>
     </div>
   );
