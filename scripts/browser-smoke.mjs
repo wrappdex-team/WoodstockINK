@@ -63,6 +63,60 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForSelector("[data-testid='header-book']");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const fold = await page.evaluate(() => {
+    const hero = document.querySelector("#top");
+    const artists = document.querySelector("#artists");
+    const chairs = [...document.querySelectorAll("#artists h2")].find(
+      (el) => el.textContent?.trim() === "The chairs",
+    );
+    return {
+      scrollY: window.scrollY,
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      heroBottom: hero?.getBoundingClientRect().bottom ?? Number.NEGATIVE_INFINITY,
+      artistsTop: artists?.getBoundingClientRect().top ?? Number.NEGATIVE_INFINITY,
+      chairsTop: chairs?.getBoundingClientRect().top ?? Number.NEGATIVE_INFINITY,
+    };
+  });
+  assert(fold.scrollY === 0, `${label} fold check must run at scrollY === 0, got ${fold.scrollY}`);
+  assert(
+    fold.heroBottom >= fold.innerHeight - 1,
+    `${label} hero bottom should reach the viewport edge, got ${fold.heroBottom} vs innerHeight ${fold.innerHeight}`,
+  );
+  assert(
+    fold.artistsTop >= fold.innerHeight - 1,
+    `${label} Artists & Work should start below the fold, top ${fold.artistsTop} vs innerHeight ${fold.innerHeight}`,
+  );
+  assert(
+    fold.chairsTop >= fold.innerHeight - 1,
+    `${label} "The chairs" should start below the fold, top ${fold.chairsTop} vs innerHeight ${fold.innerHeight}`,
+  );
+  await page.locator("[data-testid='hero-call']").click();
+  const callMenu = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("#top a[href^='tel:']")];
+    return links.map((el) => {
+      const box = el.getBoundingClientRect();
+      return {
+        text: el.textContent?.trim() ?? "",
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+      };
+    });
+  });
+  assert(callMenu.length === 2, `${label} Call menu should show both artist numbers`);
+  for (const item of callMenu) {
+    assert(
+      item.left >= 0 &&
+        item.right <= fold.innerWidth &&
+        item.top >= 0 &&
+        item.bottom <= fold.innerHeight,
+      `${label} Call menu item "${item.text}" should stay fully on screen, got ${JSON.stringify(item)}`,
+    );
+  }
+  await page.locator("[data-testid='hero-call']").click();
   const heroHeadline = page.locator("[data-testid='hero-headline']");
   const heroText = await heroHeadline.innerText();
   assert(
@@ -158,6 +212,8 @@ async function runViewport(browser, viewport, label) {
   );
 
   await mkdir(OUT_DIR, { recursive: true });
+  const foldShot = path.join(OUT_DIR, `woodstock-ink-fold-${label}.png`);
+  await page.screenshot({ path: foldShot, fullPage: false });
   if (label.startsWith("phone")) {
     const headerShot = path.join(OUT_DIR, `woodstock-ink-header-${label}.png`);
     await page.screenshot({ path: headerShot, fullPage: false });
