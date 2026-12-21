@@ -214,16 +214,16 @@ function Home() {
       <section id="artists" className="px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-6xl">
           <div className="float-panel px-4 py-5 sm:px-6">
-            <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
+            <p className="text-center text-xs tracking-[0.22em] text-cream-muted uppercase">
               Artists & Work
             </p>
-            <h2 className="mt-2 text-3xl font-medium text-cream">The chairs</h2>
+            <h2 className="mt-2 text-center text-3xl font-medium text-cream">The chairs</h2>
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <article className="float-panel p-4 sm:p-6">
-              <h3 className="text-2xl font-medium text-cream">Luke Lessard</h3>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <h3 className="text-center text-2xl font-medium text-cream">Luke Lessard</h3>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href="tel:+12269887405"
                   className="inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
@@ -243,7 +243,7 @@ function Home() {
               </div>
               <div
                 data-testid="luke-work"
-                className="mt-4 grid grid-cols-2 gap-2.5"
+                className="mx-auto mt-4 grid w-full grid-cols-2 gap-2.5"
               >
                 {LUKE_WORK.map((piece) => (
                   <WorkTile
@@ -256,8 +256,8 @@ function Home() {
             </article>
 
             <article className="float-panel p-4 sm:p-6">
-              <h3 className="text-2xl font-medium text-cream">Nate</h3>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <h3 className="text-center text-2xl font-medium text-cream">Nate</h3>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href="tel:+12265817014"
                   className="inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
@@ -279,10 +279,10 @@ function Home() {
           </div>
 
           <div className="float-panel mt-8 p-4 sm:p-6">
-            <h3 className="text-2xl font-medium text-cream">Studio work</h3>
+            <h3 className="text-center text-2xl font-medium text-cream">Studio work</h3>
             <div
               data-testid="studio-work"
-              className="mt-5 grid grid-cols-2 gap-2.5"
+              className="mx-auto mt-5 grid w-full grid-cols-2 gap-2.5"
             >
               {STUDIO_WORK.map((piece) => (
                 <WorkTile
@@ -298,15 +298,15 @@ function Home() {
 
       <section id="visit" className="px-4 py-8 sm:px-6 sm:py-10">
         <div className="float-panel mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
+          <p className="text-center text-xs tracking-[0.22em] text-cream-muted uppercase">
             Visit & Request
           </p>
-          <h2 className="mt-2 text-3xl font-medium text-cream">Find the shop</h2>
-          <p className="mt-4 flex items-start gap-2.5 text-lg">
-            <MapPinIcon className="mt-1 h-5 w-5 text-cream-muted" />
+          <h2 className="mt-2 text-center text-3xl font-medium text-cream">Find the shop</h2>
+          <p className="mt-4 flex items-center justify-center gap-2.5 text-center text-lg">
+            <MapPinIcon className="h-5 w-5 shrink-0 text-cream-muted" />
             <span>354 Dundas St, Woodstock, Ontario</span>
           </p>
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-5 flex items-center justify-center gap-3">
             <a
               href={MAP_URL}
               target="_blank"
@@ -345,45 +345,47 @@ function Home() {
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <a
               href="tel:+12269887405"
-              className="action-row action-row-interactive action-row-interactive-arrow"
+              className="action-row action-row-interactive action-row-interactive-arrow relative flex flex-col items-center justify-center text-center"
             >
-              <PhoneIcon className="h-5 w-5 text-cream-muted" />
-              <span>
-                <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
-                  Luke Lessard
-                </span>
-                <span className="mt-1 block text-lg">226-988-7405</span>
+              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                Luke Lessard
               </span>
-              <ArrowRightIcon className="action-arrow h-4 w-4" />
+              <span className="mt-1 inline-flex items-center justify-center gap-2 text-lg">
+                <PhoneIcon className="h-5 w-5 text-cream-muted" />
+                226-988-7405
+              </span>
+              <ArrowRightIcon className="action-arrow absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2" />
             </a>
             <a
               href="tel:+12265817014"
-              className="action-row action-row-interactive action-row-interactive-arrow"
+              className="action-row action-row-interactive action-row-interactive-arrow relative flex flex-col items-center justify-center text-center"
             >
-              <PhoneIcon className="h-5 w-5 text-cream-muted" />
-              <span>
-                <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
-                  Nate
-                </span>
-                <span className="mt-1 block text-lg">226-581-7014</span>
+              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                Nate
               </span>
-              <ArrowRightIcon className="action-arrow h-4 w-4" />
+              <span className="mt-1 inline-flex items-center justify-center gap-2 text-lg">
+                <PhoneIcon className="h-5 w-5 text-cream-muted" />
+                226-581-7014
+              </span>
+              <ArrowRightIcon className="action-arrow absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2" />
             </a>
           </div>
-          <button
-            type="button"
-            data-testid="visit-book"
-            onClick={openBook}
-            className="mt-8 inline-flex items-center gap-2 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
-          >
-            <CalendarIcon className="h-4 w-4" />
-            Book
-          </button>
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              data-testid="visit-book"
+              onClick={openBook}
+              className="inline-flex items-center gap-2 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
+            >
+              <CalendarIcon className="h-4 w-4" />
+              Book
+            </button>
+          </div>
         </div>
       </section>
 
-      <footer className="px-4 pb-8 text-sm text-cream-muted sm:px-6">
-        <div className="float-footer mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="px-4 pb-8 text-center text-sm text-cream-muted sm:px-6">
+        <div className="float-footer mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-8 sm:px-6">
           <p className="font-display tracking-[0.16em] text-gold">WOODSTOCK INK</p>
           <p>354 Dundas St, Woodstock, Ontario</p>
         </div>
