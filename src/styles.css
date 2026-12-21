@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "@fontsource/cinzel/500.css";
+@import "@fontsource/cinzel/600.css";
+@import "@fontsource/outfit/300.css";
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/600.css";
+
+@theme {
+  --color-ink: #0c0b0a;
+  --color-ink-raised: #161311;
+  --color-ink-soft: #1e1a17;
+  --color-ink-line: #2c2722;
+  --color-cream: #f3eadc;
+  --color-cream-muted: #cbbba8;
+  --color-gold: #c4a46a;
+  --color-gold-deep: #9a7a42;
+  --color-scrim: #0c0b0acc;
+  --font-display: "Cinzel", serif;
+  --font-sans: "Outfit", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility hero-video {
+  object-fit: cover;
+  object-position: center 22%;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}

@@ -1,0 +1,16 @@
+node_modules
+.DS_Store
+.cache
+.env
+.env.*
+.vercel
+.output
+.nitro
+.tanstack
+/build
+/dist
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+*.log
