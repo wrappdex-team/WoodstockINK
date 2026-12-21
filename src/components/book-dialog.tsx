@@ -1,4 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
+import {
+  CalendarIcon,
+  CameraIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  MessageIcon,
+  PhoneIcon,
+} from "~/components/icons";
 
 const REQUESTS_KEY = "woodstock-ink-booking-requests";
 const DRAFT_KEY = "woodstock-ink-booking-draft";
@@ -236,8 +245,9 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="border border-ink-line px-3 py-1 text-sm text-cream-muted"
+            className="inline-flex items-center gap-1.5 border border-ink-line px-3 py-1 text-sm text-cream-muted transition-colors hover:border-cream/30 hover:bg-ink-soft hover:text-cream active:translate-y-px"
           >
+            <CloseIcon className="h-3.5 w-3.5" />
             Close
           </button>
         </div>
@@ -294,10 +304,13 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
             </select>
           </label>
           <label className="block space-y-1.5 text-sm">
-            <span>
-              Target date{" "}
-              <span className="text-cream-muted">
-                (optional — leave blank if you are flexible)
+            <span className="flex items-start gap-2">
+              <CalendarIcon className="mt-0.5 h-4 w-4 text-cream-muted" />
+              <span>
+                Target date{" "}
+                <span className="text-cream-muted">
+                  (optional — leave blank if you are flexible)
+                </span>
               </span>
             </span>
             <input
@@ -322,10 +335,13 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
 
           <div
             data-testid="photo-reminder"
-            className="border border-gold/50 bg-ink px-3 py-3 text-sm leading-relaxed"
+            className="flex gap-3 border border-gold/50 bg-ink px-3 py-3 text-sm leading-relaxed"
           >
-            Before you press send, attach any photos of the area you want
-            tattooed and your design or reference photos once Messages opens.
+            <CameraIcon className="mt-0.5 h-5 w-5 text-gold" />
+            <p>
+              Before you press send, attach any photos of the area you want
+              tattooed and your design or reference photos once Messages opens.
+            </p>
           </div>
 
           {selectedArtist ? (
@@ -338,8 +354,9 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
               data-testid={`sms-${selectedArtist.id}`}
               aria-disabled={!canText}
               onClick={onSmsClick}
-              className="block w-full bg-gold px-4 py-3 text-center text-sm font-medium tracking-wide text-ink"
+              className="inline-flex w-full items-center justify-center gap-2 bg-gold px-4 py-3 text-center text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
             >
+              <MessageIcon className="h-4 w-4" />
               Text {selectedArtist.name} · {selectedArtist.display}
             </a>
           ) : (
@@ -352,8 +369,9 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
                 data-testid="sms-luke"
                 aria-disabled={!canText}
                 onClick={onSmsClick}
-                className="block w-full border border-ink-line px-4 py-3 text-center text-sm"
+                className="inline-flex w-full items-center justify-center gap-2 border border-ink-line px-4 py-3 text-center text-sm transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
               >
+                <MessageIcon className="h-4 w-4" />
                 Text Luke · {ARTISTS.luke.display}
               </a>
               <a
@@ -361,8 +379,9 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
                 data-testid="sms-nate"
                 aria-disabled={!canText}
                 onClick={onSmsClick}
-                className="block w-full border border-ink-line px-4 py-3 text-center text-sm"
+                className="inline-flex w-full items-center justify-center gap-2 border border-ink-line px-4 py-3 text-center text-sm transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
               >
+                <MessageIcon className="h-4 w-4" />
                 Text Nate · {ARTISTS.nate.display}
               </a>
             </div>
@@ -374,8 +393,13 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
             onClick={() => {
               void copyMessage();
             }}
-            className="w-full px-4 py-2 text-sm text-cream-muted underline-offset-4 hover:underline"
+            className="inline-flex w-full items-center justify-center gap-2 px-4 py-2 text-sm text-cream-muted underline-offset-4 transition-colors hover:text-cream hover:underline"
           >
+            {copied ? (
+              <CheckIcon className="h-4 w-4" />
+            ) : (
+              <CopyIcon className="h-4 w-4" />
+            )}
             {copied ? "Message copied" : "Copy message"}
           </button>
 
@@ -389,14 +413,16 @@ export function BookDialog({ open, onClose }: BookDialogProps) {
           <div className="flex flex-col gap-2 pt-1 sm:flex-row">
             <a
               href="tel:+12269887405"
-              className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
+              className="inline-flex flex-1 items-center justify-center gap-2 border border-ink-line px-4 py-3 text-center text-sm transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
             >
+              <PhoneIcon className="h-4 w-4" />
               Call Luke · 226-988-7405
             </a>
             <a
               href="tel:+12265817014"
-              className="flex-1 border border-ink-line px-4 py-3 text-center text-sm"
+              className="inline-flex flex-1 items-center justify-center gap-2 border border-ink-line px-4 py-3 text-center text-sm transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
             >
+              <PhoneIcon className="h-4 w-4" />
               Call Nate · 226-581-7014
             </a>
           </div>

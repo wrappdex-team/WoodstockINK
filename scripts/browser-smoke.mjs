@@ -164,6 +164,17 @@ async function runViewport(browser, viewport, label) {
   await page.locator("[data-testid='photo-viewer'] button", { hasText: "Close" }).click();
   await page.waitForSelector("[data-testid='photo-viewer']", { state: "hidden" });
 
+  await page.locator("#visit").scrollIntoViewIfNeeded();
+  const visitText = await page.locator("#visit").innerText();
+  assert(/Find the shop/.test(visitText), "Visit section missing heading");
+  assert(/354 Dundas St, Woodstock, Ontario/.test(visitText), "Visit section missing address");
+  assert(await page.locator("#visit svg").count() >= 6, "Visit section is missing icons");
+
+  if (label.startsWith("phone")) {
+    const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-${label}.png`);
+    await page.screenshot({ path: visitShot, fullPage: false });
+  }
+
   const overflow = await overflowX(page);
   assert(overflow <= 1, `${label} has horizontal overflow of ${overflow}px`);
 
