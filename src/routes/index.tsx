@@ -1,0 +1,346 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { BookDialog } from "~/components/book-dialog";
+
+export const Route = createFileRoute("/")({
+  component: Home,
+});
+
+const MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=354+Dundas+St%2C+Woodstock%2C+Ontario";
+const FACEBOOK_URL = "https://www.facebook.com/share/1E68nREBzZ/";
+
+type WorkPiece = {
+  src: string;
+  alt: string;
+  caption: string;
+  fit: "cover" | "contain";
+};
+
+const LUKE_WORK: WorkPiece[] = [
+  {
+    src: "/work/luke-owl.jpg",
+    alt: "Black-and-grey owl tattoo signed L. Lessard",
+    caption: "Owl · Luke Lessard",
+    fit: "cover",
+  },
+  {
+    src: "/work/luke-koi-coverup.jpg",
+    alt: "Koi cover-up before and after signed L. Lessard",
+    caption: "Koi cover-up · Luke Lessard",
+    fit: "contain",
+  },
+];
+
+const STUDIO_WORK: WorkPiece[] = [
+  {
+    src: "/work/crowned-lion.jpg",
+    alt: "Black-and-grey crowned lion tattoo, uncredited studio work",
+    caption: "Crowned lion · uncredited studio work",
+    fit: "cover",
+  },
+  {
+    src: "/work/nothing-is-forever.jpg",
+    alt: "Hand tattoo reading Nothing is forever, uncredited studio work",
+    caption: "Nothing is forever · uncredited studio work",
+    fit: "cover",
+  },
+];
+
+function Home() {
+  const [bookOpen, setBookOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
+  const [viewer, setViewer] = useState<WorkPiece | null>(null);
+
+  const openBook = useCallback(() => {
+    setCallOpen(false);
+    setBookOpen(true);
+  }, []);
+
+  const closeBook = useCallback(() => setBookOpen(false), []);
+
+  useEffect(() => {
+    if (!viewer) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewer(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [viewer]);
+
+  return (
+    <div className="min-h-dvh overflow-x-clip bg-ink text-cream">
+      <header className="border-b border-ink-line bg-ink">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <a href="#top" className="flex min-w-0 items-center gap-3">
+            <img
+              src="/favicon.svg"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0"
+            />
+            <span className="truncate font-display text-[0.95rem] tracking-[0.18em] text-gold sm:text-lg">
+              WOODSTOCK INK
+            </span>
+          </a>
+          <button
+            type="button"
+            data-testid="header-book"
+            onClick={openBook}
+            className="shrink-0 bg-gold px-4 py-2 text-sm font-medium tracking-wide text-ink"
+          >
+            Book
+          </button>
+        </div>
+      </header>
+
+      <section id="top" className="relative isolate min-h-[78dvh] overflow-hidden">
+        <video
+          className="hero-video absolute inset-0 h-full w-full"
+          src="/hero.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-scrim" />
+        <div className="relative mx-auto flex min-h-[78dvh] max-w-6xl flex-col justify-end px-4 py-12 sm:px-6 sm:py-16">
+          <p className="max-w-xl text-3xl leading-tight font-medium text-cream sm:text-5xl">
+            Custom tattoos. Walk-ins welcome.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              data-testid="hero-book"
+              onClick={openBook}
+              className="bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink"
+            >
+              Book now
+            </button>
+            <div className="relative">
+              <button
+                type="button"
+                data-testid="hero-call"
+                aria-expanded={callOpen}
+                onClick={() => setCallOpen((open) => !open)}
+                className="border border-cream/40 px-5 py-3 text-sm tracking-wide text-cream"
+              >
+                Call
+              </button>
+              {callOpen ? (
+                <div className="absolute left-0 z-10 mt-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised">
+                  <a
+                    href="tel:+12269887405"
+                    className="px-4 py-3 text-sm hover:bg-ink-soft"
+                  >
+                    Luke · 226-988-7405
+                  </a>
+                  <a
+                    href="tel:+12265817014"
+                    className="border-t border-ink-line px-4 py-3 text-sm hover:bg-ink-soft"
+                  >
+                    Nate · 226-581-7014
+                  </a>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="artists" className="border-t border-ink-line">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
+            Artists & Work
+          </p>
+          <h2 className="mt-2 text-3xl font-medium text-cream">The chairs</h2>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <article className="border border-ink-line bg-ink-raised p-5 sm:p-6">
+              <h3 className="text-2xl font-medium text-cream">Luke Lessard</h3>
+              <a
+                href="tel:+12269887405"
+                className="mt-2 inline-block text-cream-muted underline-offset-4 hover:underline"
+              >
+                226-988-7405
+              </a>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {LUKE_WORK.map((piece) => (
+                  <WorkTile
+                    key={piece.src}
+                    piece={piece}
+                    onOpen={() => setViewer(piece)}
+                  />
+                ))}
+              </div>
+            </article>
+
+            <article className="border border-ink-line bg-ink-raised p-5 sm:p-6">
+              <h3 className="text-2xl font-medium text-cream">Nate</h3>
+              <a
+                href="tel:+12265817014"
+                className="mt-2 inline-block text-cream-muted underline-offset-4 hover:underline"
+              >
+                226-581-7014
+              </a>
+            </article>
+          </div>
+
+          <div className="mt-12">
+            <h3 className="text-2xl font-medium text-cream">Studio work</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-cream-muted">
+              Uncredited pieces from the shop floor. These are not attributed
+              to Luke Lessard or Nate.
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {STUDIO_WORK.map((piece) => (
+                <WorkTile
+                  key={piece.src}
+                  piece={piece}
+                  onOpen={() => setViewer(piece)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="visit" className="border-t border-ink-line bg-ink-raised">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
+            Visit & Request
+          </p>
+          <h2 className="mt-2 text-3xl font-medium text-cream">Find the shop</h2>
+          <p className="mt-4 text-lg">354 Dundas St, Woodstock, Ontario</p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a
+              href={MAP_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-testid="map-link"
+              className="border border-ink-line px-4 py-3 text-sm"
+            >
+              Open in Google Maps
+            </a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-testid="facebook-link"
+              className="border border-ink-line px-4 py-3 text-sm"
+            >
+              Facebook
+            </a>
+          </div>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <a
+              href="tel:+12269887405"
+              className="border border-ink-line bg-ink px-4 py-4"
+            >
+              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                Luke Lessard
+              </span>
+              <span className="mt-1 block text-lg">226-988-7405</span>
+            </a>
+            <a
+              href="tel:+12265817014"
+              className="border border-ink-line bg-ink px-4 py-4"
+            >
+              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                Nate
+              </span>
+              <span className="mt-1 block text-lg">226-581-7014</span>
+            </a>
+          </div>
+          <button
+            type="button"
+            data-testid="visit-book"
+            onClick={openBook}
+            className="mt-8 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink"
+          >
+            Book
+          </button>
+        </div>
+      </section>
+
+      <footer className="border-t border-ink-line px-4 py-8 text-sm text-cream-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-display tracking-[0.16em] text-gold">WOODSTOCK INK</p>
+          <p>354 Dundas St, Woodstock, Ontario</p>
+        </div>
+      </footer>
+
+      <BookDialog open={bookOpen} onClose={closeBook} />
+
+      {viewer ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewer.caption}
+          data-testid="photo-viewer"
+          onClick={() => setViewer(null)}
+        >
+          <figure
+            className="max-h-[92dvh] w-full max-w-3xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={viewer.src}
+              alt={viewer.alt}
+              className="mx-auto max-h-[80dvh] w-auto max-w-full object-contain"
+            />
+            <figcaption className="mt-3 flex items-center justify-between gap-3 text-sm text-cream-muted">
+              <span>{viewer.caption}</span>
+              <button
+                type="button"
+                onClick={() => setViewer(null)}
+                className="border border-ink-line px-3 py-1 text-cream"
+              >
+                Close
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function WorkTile({
+  piece,
+  onOpen,
+}: {
+  piece: WorkPiece;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      data-testid="work-photo"
+      className="group overflow-hidden border border-ink-line bg-ink text-left"
+    >
+      <img
+        src={piece.src}
+        alt={piece.alt}
+        className={
+          piece.fit === "contain"
+            ? "w-full bg-ink object-contain"
+            : "aspect-[4/5] w-full object-cover"
+        }
+      />
+      <span className="block px-3 py-2 text-xs tracking-wide text-cream-muted">
+        {piece.caption}
+      </span>
+    </button>
+  );
+}
