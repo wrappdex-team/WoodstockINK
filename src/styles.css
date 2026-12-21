@@ -6,6 +6,10 @@
 @import "@fontsource/outfit/500.css";
 @import "@fontsource/outfit/600.css";
 
+:root {
+  --header-height: 3.8125rem;
+}
+
 @theme {
   --color-ink: #0c0b0a;
   --color-ink-raised: #161311;
@@ -73,6 +77,34 @@
   width: 100%;
   height: 100%;
   max-width: none;
+}
+
+@utility home-fold {
+  display: flex;
+  min-height: 100svh;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+@utility hero-fold {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: calc(100svh - var(--header-height));
+  min-height: calc(100dvh - var(--header-height));
+}
+
+@utility hero-fold-content {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100%;
+  width: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 @property --hero-trim-angle {
@@ -421,6 +453,7 @@
 }
 
 @utility float-header {
+  min-height: var(--header-height);
   border-bottom: 1px solid var(--color-ink-line);
   background: var(--color-ink-glass);
   box-shadow: var(--shadow-float);

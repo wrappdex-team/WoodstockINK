@@ -114,7 +114,8 @@ function Home() {
     <>
       <DamaskBackdrop />
       <div className="relative z-10 min-h-dvh overflow-x-clip text-cream">
-      <header ref={headerRef} className="float-header">
+      <div className="home-fold">
+      <header ref={headerRef} className="float-header shrink-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
@@ -142,7 +143,7 @@ function Home() {
         </div>
       </header>
 
-      <section id="top" className="relative isolate min-h-[78dvh] overflow-hidden">
+      <section id="top" data-testid="hero" className="hero-fold">
         <video
           className="hero-video absolute inset-0 h-full w-full"
           src="/hero.mp4"
@@ -154,7 +155,7 @@ function Home() {
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-scrim" />
-        <div className="relative mx-auto flex min-h-[78dvh] max-w-6xl flex-col justify-end px-4 py-12 sm:px-6 sm:py-16">
+        <div className="hero-fold-content mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="hero-hologram mx-auto text-center" data-testid="hero-headline">
             <span className="hero-hologram-trim" aria-hidden="true" />
             <span className="hero-hologram-sweep" aria-hidden="true" />
@@ -187,7 +188,7 @@ function Home() {
                 Call
               </button>
               {callOpen ? (
-                <div className="absolute left-0 z-10 mt-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised/95">
+                <div className="absolute right-0 bottom-full z-10 mb-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised/95">
                   <a
                     href="tel:+12269887405"
                     className="inline-flex items-center gap-2 px-4 py-3 text-sm transition-colors hover:bg-ink-soft active:bg-ink-soft"
@@ -208,6 +209,7 @@ function Home() {
           </div>
         </div>
       </section>
+      </div>
 
       <section id="artists" className="px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-6xl">
