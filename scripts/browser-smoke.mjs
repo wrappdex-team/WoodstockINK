@@ -190,6 +190,101 @@ async function runViewport(browser, viewport, label) {
   await page.locator("[data-testid='book-dialog'] button", { hasText: "Close" }).click();
   await page.waitForSelector("[data-testid='book-dialog']", { state: "hidden" });
 
+  await page.locator("#artists").scrollIntoViewIfNeeded();
+  const pageText = await page.locator("body").innerText();
+  assert(!/uncredited/i.test(pageText), "Visible UI still contains uncredited attribution copy");
+  assert(!/Uncredited pieces/.test(pageText), "Studio work still shows the uncredited subtitle");
+  assert(!/· Luke Lessard/.test(pageText), "Photo tiles still show Luke Lessard caption bars");
+  assert(!/Crowned lion/.test(pageText), "Studio photos still show caption bars");
+  assert(!/Nothing is forever ·/.test(pageText), "Studio photos still show caption bars");
+  assert(!/Owl ·/.test(pageText), "Luke photos still show caption bars");
+  assert(!/Koi cover-up ·/.test(pageText), "Luke photos still show caption bars");
+
+  async function assertSideBySide(gridSelector, labelText) {
+    const tiles = page.locator(`${gridSelector} [data-testid='work-photo']`);
+    assert((await tiles.count()) === 2, `${labelText} should show two photo tiles`);
+    const first = await tiles.nth(0).boundingBox();
+    const second = await tiles.nth(1).boundingBox();
+    assert(first && second, `${labelText} photo tiles are missing layout boxes`);
+    assert(
+      Math.abs(first.y - second.y) <= 4,
+      `${labelText} photos should sit side by side, got y ${first.y} and ${second.y}`,
+    );
+    assert(
+      second.x >= first.x + first.width - 2,
+      `${labelText} photos should sit in two columns`,
+    );
+  }
+
+  if (label.startsWith("phone")) {
+    await assertSideBySide("[data-testid='luke-work']", "Luke");
+    await assertSideBySide("[data-testid='studio-work']", "Studio work");
+    await page.locator("#artists").scrollIntoViewIfNeeded();
+    const artistsShot = path.join(OUT_DIR, `woodstock-ink-artists-${label}.png`);
+    await page.screenshot({ path: artistsShot, fullPage: false });
+    await page.locator("[data-testid='studio-work']").scrollIntoViewIfNeeded();
+    const studioShot = path.join(OUT_DIR, `woodstock-ink-studio-${label}.png`);
+    await page.screenshot({ path: studioShot, fullPage: false });
+  } else {
+    await assertSideBySide("[data-testid='luke-work']", "Luke");
+    await assertSideBySide("[data-testid='studio-work']", "Studio work");
+  }
+
+  async function assertGallery(testId, artistName) {
+    await page.locator(`[data-testid='${testId}']`).click();
+    await page.waitForSelector("[data-testid='gallery-dialog']");
+    const dialog = page.locator("[data-testid='gallery-dialog']");
+    assert(await dialog.isVisible(), `${artistName} gallery dialog did not open`);
+    assert(
+      (await dialog.innerText()).includes(artistName),
+      `${artistName} gallery is missing the artist name`,
+    );
+    assert(
+      /No gallery photos yet/.test(await dialog.innerText()),
+      `${artistName} gallery is missing the empty-roll label`,
+    );
+    assert(
+      (await page.locator("[data-testid='gallery-empty-frame']").count()) >= 3,
+      `${artistName} gallery should show empty photo-booth frames`,
+    );
+    const roll = page.locator("[data-testid='gallery-roll']");
+    const overflow = await roll.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        overflowX: style.overflowX,
+        overflowY: style.overflowY,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      };
+    });
+    assert(
+      overflow.overflowY === "auto" || overflow.overflowY === "scroll",
+      `${artistName} gallery roll should scroll vertically, got ${overflow.overflowY}`,
+    );
+    assert(
+      overflow.overflowX === "hidden" || overflow.scrollWidth <= overflow.clientWidth + 1,
+      `${artistName} gallery roll should not scroll sideways`,
+    );
+    assert(
+      (await page.locator("[data-testid='skull-mascot']").count()) === 0,
+      "Floating skull mascot should hide while the gallery roll is open",
+    );
+    return dialog;
+  }
+
+  await page.locator("[data-testid='gallery-luke']").scrollIntoViewIfNeeded();
+  await assertGallery("gallery-luke", "Luke Lessard");
+  if (label.startsWith("phone")) {
+    const galleryShot = path.join(OUT_DIR, `woodstock-ink-gallery-${label}.png`);
+    await page.screenshot({ path: galleryShot, fullPage: false });
+  }
+  await page.locator("[data-testid='gallery-dialog'] button", { hasText: "Close" }).click();
+  await page.waitForSelector("[data-testid='gallery-dialog']", { state: "hidden" });
+
+  await assertGallery("gallery-nate", "Nate");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-testid='gallery-dialog']", { state: "hidden" });
+
   await page.locator("[data-testid='work-photo']").first().click();
   await page.waitForSelector("[data-testid='photo-viewer']");
   assert(await page.locator("[data-testid='photo-viewer'] img").isVisible(), "Photo viewer did not open");
@@ -251,7 +346,7 @@ async function runViewport(browser, viewport, label) {
   );
 
   if (label.startsWith("phone")) {
-    const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-${label}.png`);
+    const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-pass2-${label}.png`);
     await page.screenshot({ path: visitShot, fullPage: false });
   }
 

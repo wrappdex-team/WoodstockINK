@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookDialog } from "~/components/book-dialog";
+import { GalleryDialog } from "~/components/gallery-dialog";
 import {
   ArrowRightIcon,
   CalendarIcon,
   CloseIcon,
   ExpandIcon,
+  FilmIcon,
   MapPinIcon,
   PhoneIcon,
 } from "~/components/icons";
@@ -21,7 +23,6 @@ const FACEBOOK_URL = "https://www.facebook.com/share/1E68nREBzZ/";
 type WorkPiece = {
   src: string;
   alt: string;
-  caption: string;
   fit: "cover" | "contain";
 };
 
@@ -29,13 +30,11 @@ const LUKE_WORK: WorkPiece[] = [
   {
     src: "/work/luke-owl.jpg",
     alt: "Black-and-grey owl tattoo signed L. Lessard",
-    caption: "Owl · Luke Lessard",
     fit: "cover",
   },
   {
     src: "/work/luke-koi-coverup.jpg",
     alt: "Koi cover-up before and after signed L. Lessard",
-    caption: "Koi cover-up · Luke Lessard",
     fit: "contain",
   },
 ];
@@ -43,14 +42,12 @@ const LUKE_WORK: WorkPiece[] = [
 const STUDIO_WORK: WorkPiece[] = [
   {
     src: "/work/crowned-lion.jpg",
-    alt: "Black-and-grey crowned lion tattoo, uncredited studio work",
-    caption: "Crowned lion · uncredited studio work",
+    alt: "Black-and-grey lion tattoo",
     fit: "cover",
   },
   {
     src: "/work/nothing-is-forever.jpg",
-    alt: "Hand tattoo reading Nothing is forever, uncredited studio work",
-    caption: "Nothing is forever · uncredited studio work",
+    alt: "Hand tattoo reading Nothing is forever",
     fit: "cover",
   },
 ];
@@ -64,16 +61,19 @@ function Home() {
   const [bookOpen, setBookOpen] = useState(false);
   const [callOpen, setCallOpen] = useState(false);
   const [viewer, setViewer] = useState<WorkPiece | null>(null);
+  const [galleryArtist, setGalleryArtist] = useState<string | null>(null);
   const [mascotVisible, setMascotVisible] = useState(false);
 
-  const overlayOpen = bookOpen || viewer !== null;
+  const overlayOpen = bookOpen || viewer !== null || galleryArtist !== null;
 
   const openBook = useCallback(() => {
     setCallOpen(false);
+    setGalleryArtist(null);
     setBookOpen(true);
   }, []);
 
   const closeBook = useCallback(() => setBookOpen(false), []);
+  const closeGallery = useCallback(() => setGalleryArtist(null), []);
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({
@@ -207,16 +207,30 @@ function Home() {
           <h2 className="mt-2 text-3xl font-medium text-cream">The chairs</h2>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <article className="border border-ink-line bg-ink-raised p-5 sm:p-6">
+            <article className="border border-ink-line bg-ink-raised p-4 sm:p-6">
               <h3 className="text-2xl font-medium text-cream">Luke Lessard</h3>
-              <a
-                href="tel:+12269887405"
-                className="mt-3 inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <a
+                  href="tel:+12269887405"
+                  className="inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  226-988-7405
+                </a>
+                <button
+                  type="button"
+                  data-testid="gallery-luke"
+                  onClick={() => setGalleryArtist("Luke Lessard")}
+                  className="inline-flex items-center gap-2 border border-ink-line px-3 py-2 text-sm tracking-wide text-cream transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
+                >
+                  <FilmIcon className="h-4 w-4 text-cream-muted" />
+                  Gallery
+                </button>
+              </div>
+              <div
+                data-testid="luke-work"
+                className="mt-4 grid grid-cols-2 gap-2.5"
               >
-                <PhoneIcon className="h-4 w-4" />
-                226-988-7405
-              </a>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {LUKE_WORK.map((piece) => (
                   <WorkTile
                     key={piece.src}
@@ -227,25 +241,35 @@ function Home() {
               </div>
             </article>
 
-            <article className="border border-ink-line bg-ink-raised p-5 sm:p-6">
+            <article className="border border-ink-line bg-ink-raised p-4 sm:p-6">
               <h3 className="text-2xl font-medium text-cream">Nate</h3>
-              <a
-                href="tel:+12265817014"
-                className="mt-3 inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
-              >
-                <PhoneIcon className="h-4 w-4" />
-                226-581-7014
-              </a>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <a
+                  href="tel:+12265817014"
+                  className="inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
+                >
+                  <PhoneIcon className="h-4 w-4" />
+                  226-581-7014
+                </a>
+                <button
+                  type="button"
+                  data-testid="gallery-nate"
+                  onClick={() => setGalleryArtist("Nate")}
+                  className="inline-flex items-center gap-2 border border-ink-line px-3 py-2 text-sm tracking-wide text-cream transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
+                >
+                  <FilmIcon className="h-4 w-4 text-cream-muted" />
+                  Gallery
+                </button>
+              </div>
             </article>
           </div>
 
           <div className="mt-12">
             <h3 className="text-2xl font-medium text-cream">Studio work</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-cream-muted">
-              Uncredited pieces from the shop floor. These are not attributed
-              to Luke Lessard or Nate.
-            </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div
+              data-testid="studio-work"
+              className="mt-5 grid grid-cols-2 gap-2.5"
+            >
               {STUDIO_WORK.map((piece) => (
                 <WorkTile
                   key={piece.src}
@@ -370,13 +394,14 @@ function Home() {
       ) : null}
 
       <BookDialog open={bookOpen} onClose={closeBook} />
+      <GalleryDialog artistName={galleryArtist} onClose={closeGallery} />
 
       {viewer ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={viewer.caption}
+          aria-label={viewer.alt}
           data-testid="photo-viewer"
           onClick={() => setViewer(null)}
         >
@@ -389,8 +414,7 @@ function Home() {
               alt={viewer.alt}
               className="mx-auto max-h-[80dvh] w-auto max-w-full object-contain"
             />
-            <figcaption className="mt-3 flex items-center justify-between gap-3 text-sm text-cream-muted">
-              <span>{viewer.caption}</span>
+            <figcaption className="mt-3 flex items-center justify-end">
               <button
                 type="button"
                 onClick={() => setViewer(null)}
@@ -427,16 +451,13 @@ function WorkTile({
           alt={piece.alt}
           className={
             piece.fit === "contain"
-              ? "w-full bg-ink object-contain"
+              ? "aspect-[4/5] w-full bg-ink object-contain"
               : "aspect-[4/5] w-full object-cover"
           }
         />
-        <span className="absolute top-2 right-2 inline-flex h-8 w-8 items-center justify-center border border-ink-line bg-ink/80 text-cream opacity-90 transition-opacity group-hover:opacity-100">
-          <ExpandIcon className="h-4 w-4" />
+        <span className="absolute top-1.5 right-1.5 inline-flex h-7 w-7 items-center justify-center border border-ink-line bg-ink/80 text-cream opacity-90 transition-opacity group-hover:opacity-100">
+          <ExpandIcon className="h-3.5 w-3.5" />
         </span>
-      </span>
-      <span className="block px-3 py-2 text-xs tracking-wide text-cream-muted">
-        {piece.caption}
       </span>
     </button>
   );

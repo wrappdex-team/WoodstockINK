@@ -119,3 +119,19 @@ export function ArrowRightIcon(props: IconProps) {
     </StrokeIcon>
   );
 }
+
+export function FilmIcon(props: IconProps) {
+  return (
+    <StrokeIcon {...props}>
+      <rect x="6.5" y="3.5" width="11" height="17" rx="1.2" />
+      <path d="M6.5 7.5h11" />
+      <path d="M6.5 16.5h11" />
+      <path d="M9 3.5v4" />
+      <path d="M12 3.5v4" />
+      <path d="M15 3.5v4" />
+      <path d="M9 16.5v4" />
+      <path d="M12 16.5v4" />
+      <path d="M15 16.5v4" />
+    </StrokeIcon>
+  );
+}
