@@ -155,9 +155,16 @@ function Home() {
         />
         <div className="absolute inset-0 bg-scrim" />
         <div className="relative mx-auto flex min-h-[78dvh] max-w-6xl flex-col justify-end px-4 py-12 sm:px-6 sm:py-16">
-          <p className="max-w-xl text-3xl leading-tight font-medium text-cream sm:text-5xl">
-            Custom tattoos. Walk-ins welcome.
-          </p>
+          <div className="hero-hologram" data-testid="hero-headline">
+            <span className="hero-hologram-trim" aria-hidden="true" />
+            <span className="hero-hologram-sweep" aria-hidden="true" />
+            <h1 className="hero-hologram-copy">
+              <span className="hero-hologram-line">
+                Quiet machines, serious tattoos,
+              </span>
+              <span className="hero-hologram-beat">felt less.</span>
+            </h1>
+          </div>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"

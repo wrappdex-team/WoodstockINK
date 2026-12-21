@@ -63,6 +63,20 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForSelector("[data-testid='header-book']");
+  const heroHeadline = page.locator("[data-testid='hero-headline']");
+  const heroText = await heroHeadline.innerText();
+  assert(
+    heroText.includes("Quiet machines, serious tattoos,"),
+    `Hero headline missing first line, got ${heroText}`,
+  );
+  assert(
+    heroText.includes("felt less."),
+    `Hero headline missing second beat, got ${heroText}`,
+  );
+  assert(
+    !/Custom tattoos/.test(heroText) && !/Walk-ins welcome/.test(heroText),
+    "Hero still shows the old headline",
+  );
   const damaskResponse = await page.request.get(`${BASE_URL}/damask-bg.webp`);
   assert(
     damaskResponse.status() === 200,
@@ -435,6 +449,8 @@ async function runViewport(browser, viewport, label) {
   await page.evaluate(() => window.scrollTo(0, 0));
   const shot = path.join(OUT_DIR, `woodstock-ink-${label}.png`);
   await page.screenshot({ path: shot, fullPage: false });
+  const heroShot = path.join(OUT_DIR, `woodstock-ink-hero-hologram-${label}.png`);
+  await page.screenshot({ path: heroShot, fullPage: false });
 
   assert(errors.length === 0, `${label} page errors:\n${errors.join("\n")}`);
   await context.close();
