@@ -26,14 +26,14 @@ This file is the standing brief for future sessions on `wrappdex-team/WoodstockI
 
 ## Design direction (“black studio book”)
 
-- Palette in `@theme` tokens: deep ink background, cream type, antique gold for the studio name and one primary button per band, and rose ONLY in the rose mark at `public/favicon.svg`.
+- Palette in `@theme` tokens: deep ink background, cream type, and antique gold for the studio name and one primary button per band. The skull mark in `public/favicon.svg` uses those same ink, cream, and antique-gold tones.
 - Use `public/favicon.svg` as both favicon and header mark.
 - Typography: `Cinzel` for the `WOODSTOCK INK` wordmark, `Outfit` for everything else.
 - No 3D type, no bulbs, no scroll-blur sticky video, no letterboxing, no marquee.
 
 ### Header
 
-Solid ink header with the rose mark, `WOODSTOCK INK`, and one gold `Book` button.
+Solid ink header with the skull mark, `WOODSTOCK INK`, and one gold `Book` button.
 
 ### Hero
 

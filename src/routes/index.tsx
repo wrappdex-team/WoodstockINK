@@ -1,6 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { BookDialog } from "~/components/book-dialog";
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  CloseIcon,
+  ExpandIcon,
+  ExternalLinkIcon,
+  FacebookIcon,
+  MapIcon,
+  MapPinIcon,
+  PhoneIcon,
+} from "~/components/icons";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -77,7 +88,7 @@ function Home() {
     <div className="min-h-dvh overflow-x-clip bg-ink text-cream">
       <header className="border-b border-ink-line bg-ink">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-3">
+          <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
               src="/favicon.svg"
               alt=""
@@ -85,6 +96,7 @@ function Home() {
               height={36}
               className="h-9 w-9 shrink-0"
             />
+            <span className="hidden h-6 w-px bg-gold/45 sm:block" aria-hidden="true" />
             <span className="truncate font-display text-[0.95rem] tracking-[0.18em] text-gold sm:text-lg">
               WOODSTOCK INK
             </span>
@@ -93,8 +105,9 @@ function Home() {
             type="button"
             data-testid="header-book"
             onClick={openBook}
-            className="shrink-0 bg-gold px-4 py-2 text-sm font-medium tracking-wide text-ink"
+            className="inline-flex shrink-0 items-center gap-2 bg-gold px-4 py-2 text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
           >
+            <CalendarIcon className="h-4 w-4" />
             Book
           </button>
         </div>
@@ -121,8 +134,9 @@ function Home() {
               type="button"
               data-testid="hero-book"
               onClick={openBook}
-              className="bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink"
+              className="inline-flex items-center gap-2 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
             >
+              <CalendarIcon className="h-4 w-4" />
               Book now
             </button>
             <div className="relative">
@@ -131,22 +145,25 @@ function Home() {
                 data-testid="hero-call"
                 aria-expanded={callOpen}
                 onClick={() => setCallOpen((open) => !open)}
-                className="border border-cream/40 px-5 py-3 text-sm tracking-wide text-cream"
+                className="inline-flex items-center gap-2 border border-cream/40 px-5 py-3 text-sm tracking-wide text-cream transition-colors hover:border-cream hover:bg-ink/40 active:translate-y-px"
               >
+                <PhoneIcon className="h-4 w-4" />
                 Call
               </button>
               {callOpen ? (
                 <div className="absolute left-0 z-10 mt-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised">
                   <a
                     href="tel:+12269887405"
-                    className="px-4 py-3 text-sm hover:bg-ink-soft"
+                    className="inline-flex items-center gap-2 px-4 py-3 text-sm transition-colors hover:bg-ink-soft active:bg-ink-soft"
                   >
+                    <PhoneIcon className="h-4 w-4 text-cream-muted" />
                     Luke · 226-988-7405
                   </a>
                   <a
                     href="tel:+12265817014"
-                    className="border-t border-ink-line px-4 py-3 text-sm hover:bg-ink-soft"
+                    className="inline-flex items-center gap-2 border-t border-ink-line px-4 py-3 text-sm transition-colors hover:bg-ink-soft active:bg-ink-soft"
                   >
+                    <PhoneIcon className="h-4 w-4 text-cream-muted" />
                     Nate · 226-581-7014
                   </a>
                 </div>
@@ -168,8 +185,9 @@ function Home() {
               <h3 className="text-2xl font-medium text-cream">Luke Lessard</h3>
               <a
                 href="tel:+12269887405"
-                className="mt-2 inline-block text-cream-muted underline-offset-4 hover:underline"
+                className="mt-3 inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
               >
+                <PhoneIcon className="h-4 w-4" />
                 226-988-7405
               </a>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -187,8 +205,9 @@ function Home() {
               <h3 className="text-2xl font-medium text-cream">Nate</h3>
               <a
                 href="tel:+12265817014"
-                className="mt-2 inline-block text-cream-muted underline-offset-4 hover:underline"
+                className="mt-3 inline-flex items-center gap-2 text-cream-muted transition-colors hover:text-cream"
               >
+                <PhoneIcon className="h-4 w-4" />
                 226-581-7014
               </a>
             </article>
@@ -219,53 +238,69 @@ function Home() {
             Visit & Request
           </p>
           <h2 className="mt-2 text-3xl font-medium text-cream">Find the shop</h2>
-          <p className="mt-4 text-lg">354 Dundas St, Woodstock, Ontario</p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <p className="mt-4 flex items-start gap-2.5 text-lg">
+            <MapPinIcon className="mt-1 h-5 w-5 text-cream-muted" />
+            <span>354 Dundas St, Woodstock, Ontario</span>
+          </p>
+          <div className="mt-5 flex flex-col gap-3">
             <a
               href={MAP_URL}
               target="_blank"
               rel="noreferrer"
               data-testid="map-link"
-              className="border border-ink-line px-4 py-3 text-sm"
+              className="action-row action-row-interactive action-row-interactive-arrow text-sm"
             >
-              Open in Google Maps
+              <MapIcon className="h-5 w-5 text-cream-muted" />
+              <span>Open in Google Maps</span>
+              <ExternalLinkIcon className="action-arrow h-4 w-4" />
             </a>
             <a
               href={FACEBOOK_URL}
               target="_blank"
               rel="noreferrer"
               data-testid="facebook-link"
-              className="border border-ink-line px-4 py-3 text-sm"
+              className="action-row action-row-interactive action-row-interactive-arrow text-sm"
             >
-              Facebook
+              <FacebookIcon className="h-5 w-5 text-cream-muted" />
+              <span>Facebook</span>
+              <ExternalLinkIcon className="action-arrow h-4 w-4" />
             </a>
           </div>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             <a
               href="tel:+12269887405"
-              className="border border-ink-line bg-ink px-4 py-4"
+              className="action-row action-row-interactive action-row-interactive-arrow"
             >
-              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
-                Luke Lessard
+              <PhoneIcon className="h-5 w-5 text-cream-muted" />
+              <span>
+                <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                  Luke Lessard
+                </span>
+                <span className="mt-1 block text-lg">226-988-7405</span>
               </span>
-              <span className="mt-1 block text-lg">226-988-7405</span>
+              <ArrowRightIcon className="action-arrow h-4 w-4" />
             </a>
             <a
               href="tel:+12265817014"
-              className="border border-ink-line bg-ink px-4 py-4"
+              className="action-row action-row-interactive action-row-interactive-arrow"
             >
-              <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
-                Nate
+              <PhoneIcon className="h-5 w-5 text-cream-muted" />
+              <span>
+                <span className="block text-xs tracking-[0.18em] text-cream-muted uppercase">
+                  Nate
+                </span>
+                <span className="mt-1 block text-lg">226-581-7014</span>
               </span>
-              <span className="mt-1 block text-lg">226-581-7014</span>
+              <ArrowRightIcon className="action-arrow h-4 w-4" />
             </a>
           </div>
           <button
             type="button"
             data-testid="visit-book"
             onClick={openBook}
-            className="mt-8 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink"
+            className="mt-8 inline-flex items-center gap-2 bg-gold px-5 py-3 text-sm font-medium tracking-wide text-ink transition-opacity hover:opacity-90 active:translate-y-px"
           >
+            <CalendarIcon className="h-4 w-4" />
             Book
           </button>
         </div>
@@ -303,8 +338,9 @@ function Home() {
               <button
                 type="button"
                 onClick={() => setViewer(null)}
-                className="border border-ink-line px-3 py-1 text-cream"
+                className="inline-flex items-center gap-2 border border-ink-line px-3 py-1 text-cream transition-colors hover:border-cream/30 hover:bg-ink-soft active:translate-y-px"
               >
+                <CloseIcon className="h-4 w-4" />
                 Close
               </button>
             </figcaption>
@@ -327,17 +363,22 @@ function WorkTile({
       type="button"
       onClick={onOpen}
       data-testid="work-photo"
-      className="group overflow-hidden border border-ink-line bg-ink text-left"
+      className="group overflow-hidden border border-ink-line bg-ink text-left transition-colors hover:border-cream/30 active:translate-y-px"
     >
-      <img
-        src={piece.src}
-        alt={piece.alt}
-        className={
-          piece.fit === "contain"
-            ? "w-full bg-ink object-contain"
-            : "aspect-[4/5] w-full object-cover"
-        }
-      />
+      <span className="relative block">
+        <img
+          src={piece.src}
+          alt={piece.alt}
+          className={
+            piece.fit === "contain"
+              ? "w-full bg-ink object-contain"
+              : "aspect-[4/5] w-full object-cover"
+          }
+        />
+        <span className="absolute top-2 right-2 inline-flex h-8 w-8 items-center justify-center border border-ink-line bg-ink/80 text-cream opacity-90 transition-opacity group-hover:opacity-100">
+          <ExpandIcon className="h-4 w-4" />
+        </span>
+      </span>
       <span className="block px-3 py-2 text-xs tracking-wide text-cream-muted">
         {piece.caption}
       </span>
