@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookDialog } from "~/components/book-dialog";
+import { DamaskBackdrop } from "~/components/damask-backdrop";
 import { GalleryDialog } from "~/components/gallery-dialog";
 import {
   ArrowRightIcon,
@@ -110,8 +111,10 @@ function Home() {
   }, [viewer]);
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-ink text-cream">
-      <header ref={headerRef} className="border-b border-ink-line bg-ink">
+    <>
+      <DamaskBackdrop />
+      <div className="relative z-10 min-h-dvh overflow-x-clip text-cream">
+      <header ref={headerRef} className="float-header">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
@@ -177,7 +180,7 @@ function Home() {
                 Call
               </button>
               {callOpen ? (
-                <div className="absolute left-0 z-10 mt-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised">
+                <div className="absolute left-0 z-10 mt-2 flex min-w-56 flex-col border border-ink-line bg-ink-raised/95">
                   <a
                     href="tel:+12269887405"
                     className="inline-flex items-center gap-2 px-4 py-3 text-sm transition-colors hover:bg-ink-soft active:bg-ink-soft"
@@ -199,15 +202,17 @@ function Home() {
         </div>
       </section>
 
-      <section id="artists" className="border-t border-ink-line">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
-            Artists & Work
-          </p>
-          <h2 className="mt-2 text-3xl font-medium text-cream">The chairs</h2>
+      <section id="artists" className="px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mx-auto max-w-6xl">
+          <div className="float-panel px-4 py-5 sm:px-6">
+            <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
+              Artists & Work
+            </p>
+            <h2 className="mt-2 text-3xl font-medium text-cream">The chairs</h2>
+          </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <article className="border border-ink-line bg-ink-raised p-4 sm:p-6">
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <article className="float-panel p-4 sm:p-6">
               <h3 className="text-2xl font-medium text-cream">Luke Lessard</h3>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <a
@@ -241,7 +246,7 @@ function Home() {
               </div>
             </article>
 
-            <article className="border border-ink-line bg-ink-raised p-4 sm:p-6">
+            <article className="float-panel p-4 sm:p-6">
               <h3 className="text-2xl font-medium text-cream">Nate</h3>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <a
@@ -264,7 +269,7 @@ function Home() {
             </article>
           </div>
 
-          <div className="mt-12">
+          <div className="float-panel mt-8 p-4 sm:p-6">
             <h3 className="text-2xl font-medium text-cream">Studio work</h3>
             <div
               data-testid="studio-work"
@@ -282,8 +287,8 @@ function Home() {
         </div>
       </section>
 
-      <section id="visit" className="border-t border-ink-line bg-ink-raised">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+      <section id="visit" className="px-4 py-8 sm:px-6 sm:py-10">
+        <div className="float-panel mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <p className="text-xs tracking-[0.22em] text-cream-muted uppercase">
             Visit & Request
           </p>
@@ -368,12 +373,13 @@ function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-ink-line px-4 py-8 text-sm text-cream-muted sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="px-4 pb-8 text-sm text-cream-muted sm:px-6">
+        <div className="float-footer mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="font-display tracking-[0.16em] text-gold">WOODSTOCK INK</p>
           <p>354 Dundas St, Woodstock, Ontario</p>
         </div>
       </footer>
+      </div>
 
       {mascotVisible && !overlayOpen ? (
         <button
@@ -427,7 +433,7 @@ function Home() {
           </figure>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -443,7 +449,7 @@ function WorkTile({
       type="button"
       onClick={onOpen}
       data-testid="work-photo"
-      className="group overflow-hidden border border-ink-line bg-ink text-left transition-colors hover:border-cream/30 active:translate-y-px"
+      className="group overflow-hidden border border-ink-line bg-ink/90 text-left transition-colors hover:border-cream/30 active:translate-y-px"
     >
       <span className="relative block">
         <img

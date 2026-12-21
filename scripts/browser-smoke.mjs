@@ -63,6 +63,27 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForSelector("[data-testid='header-book']");
+  const damaskResponse = await page.request.get(`${BASE_URL}/damask-bg.webp`);
+  assert(
+    damaskResponse.status() === 200,
+    `Damask backdrop should load with 200, got ${damaskResponse.status()}`,
+  );
+  assert(
+    (await page.locator("[data-testid='damask-backdrop']").count()) === 1,
+    "Damask backdrop is missing",
+  );
+  const damaskLayer = page.locator("[data-testid='damask-layer']");
+  const damaskBefore = await damaskLayer.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      transform: style.transform,
+      backgroundImage: style.backgroundImage,
+    };
+  });
+  assert(
+    damaskBefore.backgroundImage.includes("damask-bg.webp"),
+    `Damask layer is missing the backdrop image, got ${damaskBefore.backgroundImage}`,
+  );
   assert(
     (await page.locator("header img[src='/favicon.svg']").count()) > 0,
     "Header is missing the studio mark",
@@ -189,6 +210,24 @@ async function runViewport(browser, viewport, label) {
 
   await page.locator("[data-testid='book-dialog'] button", { hasText: "Close" }).click();
   await page.waitForSelector("[data-testid='book-dialog']", { state: "hidden" });
+
+  await page.evaluate(() => window.scrollTo(0, 640));
+  await page.waitForFunction(() => {
+    const layer = document.querySelector("[data-testid='damask-layer']");
+    if (!layer) return false;
+    const transform = getComputedStyle(layer).transform;
+    if (!transform || transform === "none") return false;
+    const matrix = transform.match(/matrix(3d)?\((.+)\)/);
+    if (!matrix) return false;
+    const values = matrix[2].split(",").map((part) => Number.parseFloat(part.trim()));
+    const translateY = matrix[1] ? values[13] : values[5];
+    return Number.isFinite(translateY) && Math.abs(translateY) > 1;
+  });
+  const damaskAfter = await damaskLayer.evaluate((el) => getComputedStyle(el).transform);
+  assert(
+    damaskAfter !== damaskBefore.transform,
+    `Damask parallax should update on scroll, before ${damaskBefore.transform} after ${damaskAfter}`,
+  );
 
   await page.locator("#artists").scrollIntoViewIfNeeded();
   const pageText = await page.locator("body").innerText();
@@ -348,6 +387,16 @@ async function runViewport(browser, viewport, label) {
   if (label.startsWith("phone")) {
     const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-pass2-${label}.png`);
     await page.screenshot({ path: visitShot, fullPage: false });
+    await page.evaluate(() => {
+      const max = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      window.scrollTo(0, Math.round(max * 0.48));
+    });
+    await page.waitForTimeout(80);
+    const midShot = path.join(OUT_DIR, `woodstock-ink-damask-mid-${label}.png`);
+    await page.screenshot({ path: midShot, fullPage: false });
   }
 
   await page.locator("[data-testid='visit-book']").click();
