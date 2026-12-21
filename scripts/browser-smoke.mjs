@@ -77,6 +77,45 @@ async function runViewport(browser, viewport, label) {
     !/Custom tattoos/.test(heroText) && !/Walk-ins welcome/.test(heroText),
     "Hero still shows the old headline",
   );
+  const heroAlign = await page.evaluate(() => {
+    const plaque = document.querySelector("[data-testid='hero-headline']");
+    const beat = document.querySelector(".hero-hologram-beat");
+    const actions = document.querySelector("[data-testid='hero-actions']");
+    if (!plaque || !beat || !actions) return null;
+    const plaqueBox = plaque.getBoundingClientRect();
+    const actionsBox = actions.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(beat);
+    const beatBox = range.getBoundingClientRect();
+    const line = document.querySelector(".hero-hologram-line");
+    const lineRange = document.createRange();
+    if (line) lineRange.selectNodeContents(line);
+    const lineBox = line ? lineRange.getBoundingClientRect() : beatBox;
+    const viewportCenter = window.innerWidth / 2;
+    const plaqueCenter = plaqueBox.left + plaqueBox.width / 2;
+    return {
+      plaqueOffset: Math.abs(plaqueCenter - viewportCenter),
+      beatOffset: Math.abs(beatBox.left + beatBox.width / 2 - plaqueCenter),
+      lineOffset: Math.abs(lineBox.left + lineBox.width / 2 - plaqueCenter),
+      actionsOffset: Math.abs(actionsBox.left + actionsBox.width / 2 - viewportCenter),
+      textAlign: getComputedStyle(beat).textAlign,
+    };
+  });
+  assert(heroAlign, "Hero alignment boxes are missing");
+  assert(
+    heroAlign.plaqueOffset <= 2,
+    `Hero plaque should be centered, offset ${heroAlign.plaqueOffset}`,
+  );
+  assert(
+    heroAlign.beatOffset <= 2 &&
+      heroAlign.lineOffset <= 2 &&
+      heroAlign.textAlign === "center",
+    `Hero lines should be centered in the plaque, felt less offset ${heroAlign.beatOffset}, first line offset ${heroAlign.lineOffset}, align ${heroAlign.textAlign}`,
+  );
+  assert(
+    heroAlign.actionsOffset <= 2,
+    `Hero actions should be centered, offset ${heroAlign.actionsOffset}`,
+  );
   const damaskResponse = await page.request.get(`${BASE_URL}/damask-bg.webp`);
   assert(
     damaskResponse.status() === 200,

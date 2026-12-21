@@ -155,17 +155,17 @@ function Home() {
         />
         <div className="absolute inset-0 bg-scrim" />
         <div className="relative mx-auto flex min-h-[78dvh] max-w-6xl flex-col justify-end px-4 py-12 sm:px-6 sm:py-16">
-          <div className="hero-hologram" data-testid="hero-headline">
+          <div className="hero-hologram mx-auto text-center" data-testid="hero-headline">
             <span className="hero-hologram-trim" aria-hidden="true" />
             <span className="hero-hologram-sweep" aria-hidden="true" />
-            <h1 className="hero-hologram-copy">
+            <h1 className="hero-hologram-copy text-center">
               <span className="hero-hologram-line">
                 Quiet machines, serious tattoos,
               </span>
               <span className="hero-hologram-beat">felt less.</span>
             </h1>
           </div>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3" data-testid="hero-actions">
             <button
               type="button"
               data-testid="hero-book"

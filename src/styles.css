@@ -86,7 +86,9 @@
   isolation: isolate;
   overflow: hidden;
   width: min(100%, 48rem);
+  margin-inline: auto;
   padding: 1.05rem 1.1rem 0.95rem;
+  text-align: center;
   border: 1px solid color-mix(in srgb, var(--color-gold) 38%, transparent);
   background:
     linear-gradient(
@@ -155,6 +157,7 @@
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1.12;
+  text-align: center;
 }
 
 .hero-hologram-line,
