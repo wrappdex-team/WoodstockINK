@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BookDialog } from "~/components/book-dialog";
 import {
   ArrowRightIcon,
   CalendarIcon,
   CloseIcon,
   ExpandIcon,
-  ExternalLinkIcon,
-  FacebookIcon,
-  MapIcon,
   MapPinIcon,
   PhoneIcon,
 } from "~/components/icons";
@@ -58,10 +55,18 @@ const STUDIO_WORK: WorkPiece[] = [
   },
 ];
 
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function Home() {
+  const headerRef = useRef<HTMLElement>(null);
   const [bookOpen, setBookOpen] = useState(false);
   const [callOpen, setCallOpen] = useState(false);
   const [viewer, setViewer] = useState<WorkPiece | null>(null);
+  const [mascotVisible, setMascotVisible] = useState(false);
+
+  const overlayOpen = bookOpen || viewer !== null;
 
   const openBook = useCallback(() => {
     setCallOpen(false);
@@ -69,6 +74,26 @@ function Home() {
   }, []);
 
   const closeBook = useCallback(() => setBookOpen(false), []);
+
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, []);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setMascotVisible(!entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!viewer) return;
@@ -86,7 +111,7 @@ function Home() {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-ink text-cream">
-      <header className="border-b border-ink-line bg-ink">
+      <header ref={headerRef} className="border-b border-ink-line bg-ink">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <img
@@ -94,6 +119,7 @@ function Home() {
               alt=""
               width={36}
               height={36}
+              data-testid="header-skull"
               className="h-9 w-9 shrink-0"
             />
             <span className="hidden h-6 w-px bg-gold/45 sm:block" aria-hidden="true" />
@@ -242,28 +268,40 @@ function Home() {
             <MapPinIcon className="mt-1 h-5 w-5 text-cream-muted" />
             <span>354 Dundas St, Woodstock, Ontario</span>
           </p>
-          <div className="mt-5 flex flex-col gap-3">
+          <div className="mt-5 flex items-center gap-3">
             <a
               href={MAP_URL}
               target="_blank"
               rel="noreferrer"
               data-testid="map-link"
-              className="action-row action-row-interactive action-row-interactive-arrow text-sm"
+              aria-label="Open in Google Maps"
+              title="Open in Google Maps"
+              className="icon-brand-button icon-brand-button-interactive"
             >
-              <MapIcon className="h-5 w-5 text-cream-muted" />
-              <span>Open in Google Maps</span>
-              <ExternalLinkIcon className="action-arrow h-4 w-4" />
+              <img
+                src="/google-maps.svg"
+                alt=""
+                width={22}
+                height={32}
+                className="h-8 w-auto"
+              />
             </a>
             <a
               href={FACEBOOK_URL}
               target="_blank"
               rel="noreferrer"
               data-testid="facebook-link"
-              className="action-row action-row-interactive action-row-interactive-arrow text-sm"
+              aria-label="Woodstock Ink on Facebook"
+              title="Woodstock Ink on Facebook"
+              className="icon-brand-button icon-brand-button-interactive"
             >
-              <FacebookIcon className="h-5 w-5 text-cream-muted" />
-              <span>Facebook</span>
-              <ExternalLinkIcon className="action-arrow h-4 w-4" />
+              <img
+                src="/facebook.svg"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8"
+              />
             </a>
           </div>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -312,6 +350,24 @@ function Home() {
           <p>354 Dundas St, Woodstock, Ontario</p>
         </div>
       </footer>
+
+      {mascotVisible && !overlayOpen ? (
+        <button
+          type="button"
+          data-testid="skull-mascot"
+          aria-label="Back to top"
+          onClick={scrollToTop}
+          className="fixed top-3 left-4 z-40 inline-flex h-12 w-12 items-center justify-center opacity-20 transition-opacity duration-200 hover:opacity-80 focus-visible:opacity-90 motion-reduce:transition-none"
+        >
+          <img
+            src="/favicon.svg"
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9"
+          />
+        </button>
+      ) : null}
 
       <BookDialog open={bookOpen} onClose={closeBook} />
 

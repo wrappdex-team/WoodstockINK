@@ -38,26 +38,6 @@ export function MapPinIcon(props: IconProps) {
   );
 }
 
-export function MapIcon(props: IconProps) {
-  return (
-    <StrokeIcon {...props}>
-      <path d="M9 4.5 3.75 6.5v13L9 17.5l6 2 5.25-2v-13L15 6.5z" />
-      <path d="M9 4.5v13" />
-      <path d="M15 6.5v13" />
-    </StrokeIcon>
-  );
-}
-
-export function ExternalLinkIcon(props: IconProps) {
-  return (
-    <StrokeIcon {...props}>
-      <path d="M14 5h5v5" />
-      <path d="M10 14 19 5" />
-      <path d="M19 13.5V19H5V5h5.5" />
-    </StrokeIcon>
-  );
-}
-
 export function PhoneIcon(props: IconProps) {
   return (
     <StrokeIcon {...props}>
@@ -137,21 +117,5 @@ export function ArrowRightIcon(props: IconProps) {
       <path d="M5 12h14" />
       <path d="M13 6l6 6-6 6" />
     </StrokeIcon>
-  );
-}
-
-export function FacebookIcon({ className, title, ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden={title ? undefined : true}
-      role={title ? "img" : undefined}
-      className={className ?? "h-4 w-4 shrink-0"}
-      {...props}
-    >
-      {title ? <title>{title}</title> : null}
-      <path d="M14.2 8.2V6.6c0-.7.5-1.1 1.2-1.1H17V3h-2.3C12.2 3 11 4.5 11 6.8v1.4H9v2.7h2V21h3.2v-10.1h2.3l.4-2.7h-2.7z" />
-    </svg>
   );
 }

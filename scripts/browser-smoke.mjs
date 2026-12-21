@@ -71,21 +71,46 @@ async function runViewport(browser, viewport, label) {
     /WOODSTOCK INK/.test(await page.locator("header").innerText()),
     "Header is missing the WOODSTOCK INK wordmark",
   );
+  const headerSkullOpacity = await page
+    .locator("[data-testid='header-skull']")
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity));
+  assert(
+    headerSkullOpacity === 1,
+    `Header skull should sit at full opacity, got ${headerSkullOpacity}`,
+  );
+  assert(
+    (await page.locator("[data-testid='skull-mascot']").count()) === 0,
+    "Floating skull mascot should stay hidden while the header is in view",
+  );
+
+  await mkdir(OUT_DIR, { recursive: true });
+  if (label.startsWith("phone")) {
+    const headerShot = path.join(OUT_DIR, `woodstock-ink-header-${label}.png`);
+    await page.screenshot({ path: headerShot, fullPage: false });
+  }
 
   const lukeTel = page.locator("a[href='tel:+12269887405']");
   const nateTel = page.locator("a[href='tel:+12265817014']");
   assert((await lukeTel.count()) > 0, "Missing Luke tel: link");
   assert((await nateTel.count()) > 0, "Missing Nate tel: link");
+  const mapLink = page.locator("[data-testid='map-link']");
+  const facebookLink = page.locator("[data-testid='facebook-link']");
   assert(
-    (await page.locator("[data-testid='map-link']").getAttribute("href"))?.includes(
-      "354+Dundas+St",
-    ),
+    (await mapLink.getAttribute("href"))?.includes("354+Dundas+St"),
     "Missing Google Maps link for 354 Dundas St, Woodstock, Ontario",
   );
   assert(
-    (await page.locator("[data-testid='facebook-link']").getAttribute("href")) ===
+    (await mapLink.getAttribute("aria-label")) === "Open in Google Maps",
+    "Google Maps button is missing its accessible name",
+  );
+  assert(
+    (await facebookLink.getAttribute("href")) ===
       "https://www.facebook.com/share/1E68nREBzZ/",
     "Missing Facebook link",
+  );
+  assert(
+    (await facebookLink.getAttribute("aria-label")) === "Woodstock Ink on Facebook",
+    "Facebook button is missing its accessible name",
   );
 
   await page.locator("[data-testid='header-book']").click();
@@ -153,7 +178,6 @@ async function runViewport(browser, viewport, label) {
   const dialogOverflow = await overflowX(page);
   assert(dialogOverflow <= 1, `${label} booking dialog has horizontal overflow of ${dialogOverflow}px`);
 
-  await mkdir(OUT_DIR, { recursive: true });
   if (label.startsWith("phone")) {
     await page.locator("[data-testid='book-dialog'] select[name='artist']").selectOption("luke");
     await page.locator("[data-testid='book-dialog']").evaluate((dialog) => {
@@ -176,12 +200,90 @@ async function runViewport(browser, viewport, label) {
   const visitText = await page.locator("#visit").innerText();
   assert(/Find the shop/.test(visitText), "Visit section missing heading");
   assert(/354 Dundas St, Woodstock, Ontario/.test(visitText), "Visit section missing address");
-  assert(await page.locator("#visit svg").count() >= 6, "Visit section is missing icons");
+  assert(
+    !/Open in Google Maps/.test(visitText) && !/\bFacebook\b/.test(visitText),
+    "Visit section still shows full-width Maps or Facebook text labels",
+  );
+  assert(
+    (await page.locator("#visit a.action-row[data-testid='map-link'], #visit a.action-row[data-testid='facebook-link']").count()) === 0,
+    "Maps and Facebook links should no longer be full-width text rows",
+  );
+  assert(
+    (await mapLink.locator("img[src='/google-maps.svg']").count()) === 1,
+    "Google Maps button is missing the official pin icon",
+  );
+  assert(
+    (await facebookLink.locator("img[src='/facebook.svg']").count()) === 1,
+    "Facebook button is missing the official Facebook icon",
+  );
+  const mapBox = await mapLink.boundingBox();
+  const facebookBox = await facebookLink.boundingBox();
+  assert(
+    mapBox && mapBox.width >= 48 && mapBox.height >= 48 && mapBox.width <= 56,
+    `Google Maps button should be a compact icon target, got ${JSON.stringify(mapBox)}`,
+  );
+  assert(
+    facebookBox &&
+      facebookBox.width >= 48 &&
+      facebookBox.height >= 48 &&
+      facebookBox.width <= 56,
+    `Facebook button should be a compact icon target, got ${JSON.stringify(facebookBox)}`,
+  );
+  assert(
+    (await page.locator("#visit").innerText()).includes("354 Dundas St, Woodstock, Ontario"),
+    "Address should sit directly above the icon buttons",
+  );
+
+  await page.waitForSelector("[data-testid='skull-mascot']");
+  const mascot = page.locator("[data-testid='skull-mascot']");
+  assert(await mascot.isVisible(), "Floating skull mascot did not appear after scrolling");
+  const mascotOpacity = await mascot.evaluate((el) =>
+    Number.parseFloat(getComputedStyle(el).opacity),
+  );
+  assert(
+    Math.abs(mascotOpacity - 0.2) < 0.03,
+    `Floating skull mascot should be about 80% transparent, got opacity ${mascotOpacity}`,
+  );
+  const mascotBox = await mascot.boundingBox();
+  assert(
+    mascotBox && mascotBox.x <= 24 && mascotBox.y <= 24,
+    `Floating skull mascot should sit in the top-left corner, got ${JSON.stringify(mascotBox)}`,
+  );
 
   if (label.startsWith("phone")) {
     const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-${label}.png`);
     await page.screenshot({ path: visitShot, fullPage: false });
   }
+
+  await page.locator("[data-testid='visit-book']").click();
+  await page.waitForSelector("[data-testid='book-dialog']");
+  assert(
+    (await page.locator("[data-testid='skull-mascot']").count()) === 0,
+    "Floating skull mascot should hide while the booking dialog is open",
+  );
+  await page.locator("[data-testid='book-dialog'] button", { hasText: "Close" }).click();
+  await page.waitForSelector("[data-testid='book-dialog']", { state: "hidden" });
+  await page.waitForSelector("[data-testid='skull-mascot']");
+
+  await page.locator("[data-testid='work-photo']").first().scrollIntoViewIfNeeded();
+  await page.locator("[data-testid='work-photo']").first().click();
+  await page.waitForSelector("[data-testid='photo-viewer']");
+  assert(
+    (await page.locator("[data-testid='skull-mascot']").count()) === 0,
+    "Floating skull mascot should hide while the photo viewer is open",
+  );
+  await page.locator("[data-testid='photo-viewer'] button", { hasText: "Close" }).click();
+  await page.waitForSelector("[data-testid='photo-viewer']", { state: "hidden" });
+
+  await page.locator("#visit").scrollIntoViewIfNeeded();
+  await page.waitForSelector("[data-testid='skull-mascot']");
+  await page.locator("[data-testid='skull-mascot']").click();
+  await page.waitForFunction(() => window.scrollY < 8);
+  await page.waitForSelector("[data-testid='skull-mascot']", { state: "hidden" });
+  assert(
+    (await page.locator("[data-testid='skull-mascot']").count()) === 0,
+    "Floating skull mascot should hide after returning to the top",
+  );
 
   const overflow = await overflowX(page);
   assert(overflow <= 1, `${label} has horizontal overflow of ${overflow}px`);
