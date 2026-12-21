@@ -63,6 +63,134 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForSelector("[data-testid='header-book']");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const fold = await page.evaluate(() => {
+    const hero = document.querySelector("#top");
+    const artists = document.querySelector("#artists");
+    const chairs = [...document.querySelectorAll("#artists h2")].find(
+      (el) => el.textContent?.trim() === "The chairs",
+    );
+    return {
+      scrollY: window.scrollY,
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      heroBottom: hero?.getBoundingClientRect().bottom ?? Number.NEGATIVE_INFINITY,
+      artistsTop: artists?.getBoundingClientRect().top ?? Number.NEGATIVE_INFINITY,
+      chairsTop: chairs?.getBoundingClientRect().top ?? Number.NEGATIVE_INFINITY,
+    };
+  });
+  assert(fold.scrollY === 0, `${label} fold check must run at scrollY === 0, got ${fold.scrollY}`);
+  assert(
+    fold.heroBottom >= fold.innerHeight - 1,
+    `${label} hero bottom should reach the viewport edge, got ${fold.heroBottom} vs innerHeight ${fold.innerHeight}`,
+  );
+  assert(
+    fold.artistsTop >= fold.innerHeight - 1,
+    `${label} Artists & Work should start below the fold, top ${fold.artistsTop} vs innerHeight ${fold.innerHeight}`,
+  );
+  assert(
+    fold.chairsTop >= fold.innerHeight - 1,
+    `${label} "The chairs" should start below the fold, top ${fold.chairsTop} vs innerHeight ${fold.innerHeight}`,
+  );
+  await page.locator("[data-testid='hero-call']").click();
+  const callMenu = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("#top a[href^='tel:']")];
+    return links.map((el) => {
+      const box = el.getBoundingClientRect();
+      return {
+        text: el.textContent?.trim() ?? "",
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+      };
+    });
+  });
+  assert(callMenu.length === 2, `${label} Call menu should show both artist numbers`);
+  for (const item of callMenu) {
+    assert(
+      item.left >= 0 &&
+        item.right <= fold.innerWidth &&
+        item.top >= 0 &&
+        item.bottom <= fold.innerHeight,
+      `${label} Call menu item "${item.text}" should stay fully on screen, got ${JSON.stringify(item)}`,
+    );
+  }
+  await page.locator("[data-testid='hero-call']").click();
+  const heroHeadline = page.locator("[data-testid='hero-headline']");
+  const heroText = await heroHeadline.innerText();
+  assert(
+    heroText.includes("Quiet machines, serious tattoos,"),
+    `Hero headline missing first line, got ${heroText}`,
+  );
+  assert(
+    heroText.includes("felt less."),
+    `Hero headline missing second beat, got ${heroText}`,
+  );
+  assert(
+    !/Custom tattoos/.test(heroText) && !/Walk-ins welcome/.test(heroText),
+    "Hero still shows the old headline",
+  );
+  const heroAlign = await page.evaluate(() => {
+    const plaque = document.querySelector("[data-testid='hero-headline']");
+    const beat = document.querySelector(".hero-hologram-beat");
+    const actions = document.querySelector("[data-testid='hero-actions']");
+    if (!plaque || !beat || !actions) return null;
+    const plaqueBox = plaque.getBoundingClientRect();
+    const actionsBox = actions.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(beat);
+    const beatBox = range.getBoundingClientRect();
+    const line = document.querySelector(".hero-hologram-line");
+    const lineRange = document.createRange();
+    if (line) lineRange.selectNodeContents(line);
+    const lineBox = line ? lineRange.getBoundingClientRect() : beatBox;
+    const viewportCenter = window.innerWidth / 2;
+    const plaqueCenter = plaqueBox.left + plaqueBox.width / 2;
+    return {
+      plaqueOffset: Math.abs(plaqueCenter - viewportCenter),
+      beatOffset: Math.abs(beatBox.left + beatBox.width / 2 - plaqueCenter),
+      lineOffset: Math.abs(lineBox.left + lineBox.width / 2 - plaqueCenter),
+      actionsOffset: Math.abs(actionsBox.left + actionsBox.width / 2 - viewportCenter),
+      textAlign: getComputedStyle(beat).textAlign,
+    };
+  });
+  assert(heroAlign, "Hero alignment boxes are missing");
+  assert(
+    heroAlign.plaqueOffset <= 2,
+    `Hero plaque should be centered, offset ${heroAlign.plaqueOffset}`,
+  );
+  assert(
+    heroAlign.beatOffset <= 2 &&
+      heroAlign.lineOffset <= 2 &&
+      heroAlign.textAlign === "center",
+    `Hero lines should be centered in the plaque, felt less offset ${heroAlign.beatOffset}, first line offset ${heroAlign.lineOffset}, align ${heroAlign.textAlign}`,
+  );
+  assert(
+    heroAlign.actionsOffset <= 2,
+    `Hero actions should be centered, offset ${heroAlign.actionsOffset}`,
+  );
+  const damaskResponse = await page.request.get(`${BASE_URL}/damask-bg.webp`);
+  assert(
+    damaskResponse.status() === 200,
+    `Damask backdrop should load with 200, got ${damaskResponse.status()}`,
+  );
+  assert(
+    (await page.locator("[data-testid='damask-backdrop']").count()) === 1,
+    "Damask backdrop is missing",
+  );
+  const damaskLayer = page.locator("[data-testid='damask-layer']");
+  const damaskBefore = await damaskLayer.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      transform: style.transform,
+      backgroundImage: style.backgroundImage,
+    };
+  });
+  assert(
+    damaskBefore.backgroundImage.includes("damask-bg.webp"),
+    `Damask layer is missing the backdrop image, got ${damaskBefore.backgroundImage}`,
+  );
   assert(
     (await page.locator("header img[src='/favicon.svg']").count()) > 0,
     "Header is missing the studio mark",
@@ -84,6 +212,8 @@ async function runViewport(browser, viewport, label) {
   );
 
   await mkdir(OUT_DIR, { recursive: true });
+  const foldShot = path.join(OUT_DIR, `woodstock-ink-fold-${label}.png`);
+  await page.screenshot({ path: foldShot, fullPage: false });
   if (label.startsWith("phone")) {
     const headerShot = path.join(OUT_DIR, `woodstock-ink-header-${label}.png`);
     await page.screenshot({ path: headerShot, fullPage: false });
@@ -189,6 +319,24 @@ async function runViewport(browser, viewport, label) {
 
   await page.locator("[data-testid='book-dialog'] button", { hasText: "Close" }).click();
   await page.waitForSelector("[data-testid='book-dialog']", { state: "hidden" });
+
+  await page.evaluate(() => window.scrollTo(0, 640));
+  await page.waitForFunction(() => {
+    const layer = document.querySelector("[data-testid='damask-layer']");
+    if (!layer) return false;
+    const transform = getComputedStyle(layer).transform;
+    if (!transform || transform === "none") return false;
+    const matrix = transform.match(/matrix(3d)?\((.+)\)/);
+    if (!matrix) return false;
+    const values = matrix[2].split(",").map((part) => Number.parseFloat(part.trim()));
+    const translateY = matrix[1] ? values[13] : values[5];
+    return Number.isFinite(translateY) && Math.abs(translateY) > 1;
+  });
+  const damaskAfter = await damaskLayer.evaluate((el) => getComputedStyle(el).transform);
+  assert(
+    damaskAfter !== damaskBefore.transform,
+    `Damask parallax should update on scroll, before ${damaskBefore.transform} after ${damaskAfter}`,
+  );
 
   await page.locator("#artists").scrollIntoViewIfNeeded();
   const pageText = await page.locator("body").innerText();
@@ -348,6 +496,16 @@ async function runViewport(browser, viewport, label) {
   if (label.startsWith("phone")) {
     const visitShot = path.join(OUT_DIR, `woodstock-ink-visit-pass2-${label}.png`);
     await page.screenshot({ path: visitShot, fullPage: false });
+    await page.evaluate(() => {
+      const max = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      window.scrollTo(0, Math.round(max * 0.48));
+    });
+    await page.waitForTimeout(80);
+    const midShot = path.join(OUT_DIR, `woodstock-ink-damask-mid-${label}.png`);
+    await page.screenshot({ path: midShot, fullPage: false });
   }
 
   await page.locator("[data-testid='visit-book']").click();
@@ -386,6 +544,8 @@ async function runViewport(browser, viewport, label) {
   await page.evaluate(() => window.scrollTo(0, 0));
   const shot = path.join(OUT_DIR, `woodstock-ink-${label}.png`);
   await page.screenshot({ path: shot, fullPage: false });
+  const heroShot = path.join(OUT_DIR, `woodstock-ink-hero-hologram-${label}.png`);
+  await page.screenshot({ path: heroShot, fullPage: false });
 
   assert(errors.length === 0, `${label} page errors:\n${errors.join("\n")}`);
   await context.close();
